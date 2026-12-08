@@ -38,19 +38,14 @@ final class Plugin {
             }
         });
 
-        // Core order-tracking logic.
         Order_Tracking::init();
 
-        // Admin screens.
         if ( is_admin() ) {
             Admin::init();
         }
 
-        // Frontend.
         Shortcodes::init();
         My_Account::init();
-
-        // Email hooks.
         Email_Hooks::init();
 
         // Register custom order status + email classes.

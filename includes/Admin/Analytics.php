@@ -259,8 +259,20 @@ final class Analytics
 
         [$from, $now] = self::get_range_dates($range_days);
 
-        // Fetch + compute (cached). We render all panels so tabs can switch client-side.
-        $data = self::get_analytics_data($from, $now, $range_days);
+        // Analytics panels only compute their reports when one of them is the tab being
+        // opened; from Carriers, Bulk, Log or Help they load on demand (see the
+        // data-kitgenix-lazy-url handling in kitgenix-admin-tabs.js), so those tabs stay fast.
+        $analytics_tabs   = [ 'overview', 'breakdown', 'recent' ];
+        $analytics_active = in_array( $tab, $analytics_tabs, true );
+        $data             = $analytics_active ? self::get_analytics_data( $from, $now, $range_days ) : [];
+        $page_slug        = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing.
+        $lazy_attr        = static function ( string $key ) use ( $analytics_active, $page_slug, $range_days ): string {
+            if ( $analytics_active ) {
+                return '';
+            }
+            $url = add_query_arg( [ 'page' => $page_slug, 'tab' => $key, 'range' => $range_days ], admin_url( 'admin.php' ) );
+            return ' data-kitgenix-lazy-url="' . esc_url( $url ) . '"';
+        };
 
         echo '<div class="wrap kitgenix-admin-app kitgenix-order-tracking-for-woocommerce-admin kitgenix-order-tracking-for-woocommerce-use-top-tabs kitgenix-analytics-wrap" data-kitgenix-tabs data-kitgenix-default-tab="' . esc_attr( $tab ) . '" id="kitgenix-order-tracking-for-woocommerce-admin-app">';
 
@@ -274,21 +286,27 @@ final class Analytics
         echo '<div class="kitgenix-analytics-tab-panels">';
 
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $shown/$hidden are internal controlled attribute strings.
-        echo '<div id="kitgenix-tab-overview" data-kitgenix-tab-panel="overview"' . ($tab === 'overview' ? $shown : $hidden) . '>';
-        self::render_filters($range_days, 'overview', $from, $now);
-        self::render_overview($data, $range_days, $from, $now);
+        echo '<div id="kitgenix-tab-overview" data-kitgenix-tab-panel="overview"' . $lazy_attr( 'overview' ) . ($tab === 'overview' ? $shown : $hidden) . '>';
+        if ( $analytics_active ) {
+            self::render_filters($range_days, 'overview', $from, $now);
+            self::render_overview($data, $range_days, $from, $now);
+        }
         echo '</div>';
 
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $shown/$hidden are internal controlled attribute strings.
-        echo '<div id="kitgenix-tab-breakdown" data-kitgenix-tab-panel="breakdown"' . ($tab === 'breakdown' ? $shown : $hidden) . '>';
-        self::render_filters($range_days, 'breakdown', $from, $now);
-        self::render_breakdowns($data);
+        echo '<div id="kitgenix-tab-breakdown" data-kitgenix-tab-panel="breakdown"' . $lazy_attr( 'breakdown' ) . ($tab === 'breakdown' ? $shown : $hidden) . '>';
+        if ( $analytics_active ) {
+            self::render_filters($range_days, 'breakdown', $from, $now);
+            self::render_breakdowns($data);
+        }
         echo '</div>';
 
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $shown/$hidden are internal controlled attribute strings.
-        echo '<div id="kitgenix-tab-recent" data-kitgenix-tab-panel="recent"' . ($tab === 'recent' ? $shown : $hidden) . '>';
-        self::render_filters($range_days, 'recent', $from, $now);
-        self::render_recent_shipments($data);
+        echo '<div id="kitgenix-tab-recent" data-kitgenix-tab-panel="recent"' . $lazy_attr( 'recent' ) . ($tab === 'recent' ? $shown : $hidden) . '>';
+        if ( $analytics_active ) {
+            self::render_filters($range_days, 'recent', $from, $now);
+            self::render_recent_shipments($data);
+        }
         echo '</div>';
 
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $shown/$hidden are internal controlled attribute strings.
@@ -311,10 +329,15 @@ final class Analytics
         self::render_log();
         echo '</div>';
 
-        echo '</div>';
-        echo '</div>';
+        echo '</div>'; // .kitgenix-analytics-tab-panels
+
+        // Help, community and follow links: shown on the Help tab only.
+        echo '<div class="kitgenix-help-links" data-kitgenix-tab-show-on="support"' . ( 'support' === $tab ? '' : ' hidden="hidden"' ) . '>';
         self::render_sidebar( $tab );
         echo '</div>';
+
+        echo '</div>'; // .kitgenix-settings-content
+        echo '</div>'; // .kitgenix-settings-layout
 
         echo '</div>';
     }
@@ -617,7 +640,7 @@ final class Analytics
             'carriers' => esc_html__('Carriers', 'kitgenix-order-tracking-for-woocommerce'),
             'bulk'     => esc_html__('Bulk Tools', 'kitgenix-order-tracking-for-woocommerce'),
             'log'      => esc_html__('Log', 'kitgenix-order-tracking-for-woocommerce'),
-            'support'  => esc_html__('Support', 'kitgenix-order-tracking-for-woocommerce'),
+            'support'  => esc_html__('Help', 'kitgenix-order-tracking-for-woocommerce'),
         ];
 
         $tab_url = static function (string $key) use ($range_days): string {

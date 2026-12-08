@@ -1,10 +1,15 @@
 # Changelog
 
-## Version to be confirmed – date to be confirmed
+## 2.3.0 – 8 December 2026
 
+- **Dev:** Replaced the deprecated `jQuery.trim()` in the shipment modal with native `String.prototype.trim()`. WordPress 7.2's jQuery Migrate 3.6 flags it, and jQuery 4 (planned for WordPress 7.3) removes it.
+- **Improved:** Tested up to WordPress 7.2 and WooCommerce 11.4. The readme previously claimed WordPress 7.4, a version that does not exist yet, which the WordPress.org Plugin Check rejects. The "Tested up to" line is also removed from the main plugin file header, as Plugin Check now requires it to be declared only in `readme.txt`.
 - **Fix:** A previous version-bump pass had accidentally replaced every literal em dash ("—") in `DOCUMENTATION.md` with the version/date string. Restored.
 - **Dev:** Removed an unreferenced internal helper method left over from an earlier refactor (`Event_Log::get_log_text()`) and an unused `wp_parse_args` import in `Analytics.php`.
 - **Dev:** Removed an unused duplicate brand icon file (`assets/images/logos/kitgenix-white-favixon.svg`, a typo'd duplicate of `kitgenix-white-favicon.svg`) and stray macOS `.DS_Store` files.
+- **Fix:** The bundled Leaflet map library (`assets/vendor/leaflet`) was matched by a `vendor/` rule in `.gitignore`, so a release built from the repository could ship without it and the tracking map would be silently turned off. The rule now only covers the root `vendor/` folder.
+- **Dev:** Reviewed with the official WordPress.org Plugin Check tool. Flagged lines are fixed, or annotated where the code is already safe.
+- **Dev:** Release packages leave out development notes (`ROADMAP.md`, `DOCUMENTATION.md`, `YOUTUBE-SCRIPT.md`) through new `.distignore` and `.gitattributes` files.
 
 ## 2.2.0 – 30 October 2026
 

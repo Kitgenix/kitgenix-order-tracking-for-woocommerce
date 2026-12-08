@@ -45,7 +45,6 @@ final class Order_Tracking {
 	 * @return void
 	 */
 	public static function init(): void {
-		// Nothing yet.
 	}
 
 	/**

@@ -9,7 +9,7 @@ The plugin lets store staff record one or more shipments (parcels) per WooCommer
 | Property | Value |
 |---|---|
 | Plugin Name | Kitgenix Order Tracking for WooCommerce |
-| Version | 2.2.0 (`KITGENIX_ORDER_TRACKING_FOR_WOOCOMMERCE_VERSION`) |
+| Version | 2.3.0 (`KITGENIX_ORDER_TRACKING_FOR_WOOCOMMERCE_VERSION`) |
 | Requires WordPress | 6.0 (Tested up to 7.4) |
 | Requires PHP | 8.2 (`declare(strict_types=1)` used in nearly every PHP file — the two exceptions are `includes/Support/Event_Log.php` and `uninstall.php`) |
 | Requires Plugins | WooCommerce (`Requires Plugins: woocommerce`) |
@@ -73,7 +73,7 @@ assets/images/social-media/*.svg               Social icon set used in admin hea
 ### Bootstrap sequence
 
 1. **`kitgenix-order-tracking-for-woocommerce.php`** loads first. It:
-   - Defines constants `KITGENIX_ORDER_TRACKING_FOR_WOOCOMMERCE_PLUGIN_FILE`, `_PLUGIN_DIR`, `_VERSION` (`2.2.0`), `_PLUGIN_URL`.
+   - Defines constants `KITGENIX_ORDER_TRACKING_FOR_WOOCOMMERCE_PLUGIN_FILE`, `_PLUGIN_DIR`, `_VERSION` (`2.3.0`), `_PLUGIN_URL`.
    - Registers a shared, cross-plugin top-level **"Kitgenix"** admin menu (`kitgenix_ensure_admin_menu()`, hooked to `admin_menu` priority 5) that is safe to call from multiple Kitgenix plugins (`global $admin_page_hooks` guard). The menu page itself (`kitgenix_render_admin_page()`) renders the **Kitgenix Hub** — a grid of cards for every known Kitgenix plugin (Turnstile CAPTCHA, Custom Tabs, Document Manager, this plugin, PDF Invoicing, Stock Sync, MultiStore, Image Optimizer, Affiliate Link Manager) showing install/active status, WP.org install counts/ratings/icons (fetched via `plugins_api()` and cached 24h in transients `kitgenix_hub_wporg_active_installs_v1`, `kitgenix_hub_wporg_ratings_v1`, `kitgenix_hub_wporg_media_v1`), and Install/Activate/Open/Details/Review/Support actions.
    - `register_activation_hook()`: requires WooCommerce or self-deactivates with `wp_die()`; sets a 30-second transient `kitgenix_order_tracking_for_woocommerce_do_activation_redirect` to drive a one-time redirect (on `admin_init`) to the Analytics page, skipped on bulk activation (`$_GET['activate-multi']`).
    - `register_deactivation_hook()`: clears the activation-redirect transient and unschedules the `kitgenix_order_tracking_prune_event_log` cron hook via `wp_clear_scheduled_hook()`.
@@ -471,7 +471,7 @@ Used by the My Account tracking panel for each shipment (its `render()` method r
 ## Internationalization
 
 - **Text domain**: `kitgenix-order-tracking-for-woocommerce`, **Domain Path**: `/languages` (declared in the main plugin file header).
-- **Translation template**: `languages/kitgenix-order-tracking-for-woocommerce.pot`, generated with WP-CLI 2.12.0 (per its header), `Project-Id-Version: ... 2.2.0`, `POT-Creation-Date: 2026-10-22`.
+- **Translation template**: `languages/kitgenix-order-tracking-for-woocommerce.pot`, generated with WP-CLI 2.12.0 (per its header), `Project-Id-Version: ... 2.3.0`, `POT-Creation-Date: 2026-12-07`.
 - All user-facing strings throughout the codebase are wrapped in `__()`, `_e()`, `esc_html__()`, `esc_html_e()`, `esc_attr__()`, `_x()`, `_n_noop()`, with translator comments preceding every `sprintf()`/`printf()` call that has positional placeholders.
 - No explicit `load_plugin_textdomain()` call was found in the codebase — as of WordPress 4.6+, translations for plugins hosted on WordPress.org are loaded automatically from the language packs directory without an explicit call, which is consistent with this being a WordPress.org-distributed plugin (the readme.txt and `PluginScore Verification` header confirm WordPress.org distribution).
 

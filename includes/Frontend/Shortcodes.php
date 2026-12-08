@@ -101,7 +101,7 @@ final class Shortcodes {
 		// As WooCommerce's own order-tracking shortcode does: let a custom or
 		// sequential order-number plugin translate the number back to the
 		// real internal order ID.
-		$filtered = apply_filters( 'woocommerce_shortcode_order_tracking_order_id', $order_number );
+		$filtered = apply_filters( 'woocommerce_shortcode_order_tracking_order_id', $order_number ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied as its order-tracking shortcode does.
 
 		$order = wc_get_order( $filtered );
 
@@ -130,8 +130,8 @@ final class Shortcodes {
 			$orders = wc_get_orders(
 				[
 					'limit'      => 1,
-					'meta_key'   => $meta_key,
-					'meta_value' => $order_number,
+					'meta_key'   => $meta_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Fallback lookup by order-number meta, limited to one order.
+					'meta_value' => $order_number, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- See above.
 					'return'     => 'objects',
 				]
 			);

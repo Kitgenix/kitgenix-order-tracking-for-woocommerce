@@ -343,11 +343,11 @@
 
     function addOrUpdateShipmentFromModal() {
         var $modal        = $('#kitgenix-order-tracking-for-woocommerce-modal');
-        var number        = $.trim($modal.find('.kitgenix-order-tracking-for-woocommerce-field-number').val());
+        var number        = String($modal.find('.kitgenix-order-tracking-for-woocommerce-field-number').val() || '').trim();
         var carrier       = $modal.find('.kitgenix-order-tracking-for-woocommerce-field-carrier').val();
-        var carrierLabel  = $.trim($modal.find('.kitgenix-order-tracking-for-woocommerce-field-carrier option:selected').text());
-        var date          = $.trim($modal.find('.kitgenix-order-tracking-for-woocommerce-field-date').val());
-        var estimate      = $.trim($modal.find('.kitgenix-order-tracking-for-woocommerce-field-delivery-estimate').val());
+        var carrierLabel  = $modal.find('.kitgenix-order-tracking-for-woocommerce-field-carrier option:selected').text().trim();
+        var date          = String($modal.find('.kitgenix-order-tracking-for-woocommerce-field-date').val() || '').trim();
+        var estimate      = String($modal.find('.kitgenix-order-tracking-for-woocommerce-field-delivery-estimate').val() || '').trim();
         var shipmentStatus = $modal.find('.kitgenix-order-tracking-for-woocommerce-field-shipment-status').val() || 'shipped';
         var note          = $modal.find('.kitgenix-order-tracking-for-woocommerce-field-note').val() || '';
         var orderStatus   = $modal.find('input[name="kitgenix_order_tracking_for_woocommerce_status"]:checked').val() || 'no_change';
