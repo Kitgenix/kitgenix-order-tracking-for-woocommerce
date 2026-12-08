@@ -35,7 +35,6 @@ use function wp_enqueue_style;
 use function wp_timezone;
 use function set_transient;
 use function get_transient;
-use function wp_parse_args;
 use function wp_unslash;
 use function absint;
 use function wc_get_order;

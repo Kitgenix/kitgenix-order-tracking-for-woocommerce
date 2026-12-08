@@ -1,5 +1,11 @@
 # Changelog
 
+## Version to be confirmed – date to be confirmed
+
+- **Fix:** A previous version-bump pass had accidentally replaced every literal em dash ("—") in `DOCUMENTATION.md` with the version/date string. Restored.
+- **Dev:** Removed an unreferenced internal helper method left over from an earlier refactor (`Event_Log::get_log_text()`) and an unused `wp_parse_args` import in `Analytics.php`.
+- **Dev:** Removed an unused duplicate brand icon file (`assets/images/logos/kitgenix-white-favixon.svg`, a typo'd duplicate of `kitgenix-white-favicon.svg`) and stray macOS `.DS_Store` files.
+
 ## 2.2.0 – 30 October 2026
 
 - **Fix:** The order number and email lookup now works for stores using a sequential or custom order-number plugin (for example WebToffee/Skyverge Sequential Order Numbers, Algoritmika Custom Order Numbers, or Kitgenix MultiStore Sync's own network order numbers). The lookup previously called `wc_get_order()` directly on the submitted number, which only accepts the order's internal ID, so a customer entering the order number actually shown to them could never find their order. The submitted number is now resolved the same way WooCommerce's own order-tracking shortcode does, through the `woocommerce_shortcode_order_tracking_order_id` filter, with a fallback to a short list of known order-number meta keys (filterable via `kitgenix_order_tracking_for_woocommerce_order_number_meta_keys`) before falling back to the raw internal ID.
